@@ -18,6 +18,7 @@
     .auth-card{max-width:520px;margin:28px auto}.tabs{margin-bottom:16px}.tab{background:#eef3f7;color:#39546e}.tab.active{background:var(--blue);color:#fff}.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}.mode-tabs button{background:#eef3f7;color:#39546e}.mode-tabs button.active{color:#fff;background:var(--green)}.checkbox{display:flex;gap:9px;align-items:flex-start}.checkbox input{width:auto;margin-top:5px}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
     .section{margin-top:18px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}th{background:#f1f5f8}.patient-cell{white-space:normal;min-width:280px}.admin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.admin-card{padding:18px;border:1px solid var(--line);border-radius:10px;background:#fff}.admin-card strong{display:block;color:var(--blue);font-size:28px}.history-item{padding:14px 0;border-bottom:1px solid var(--line)}.history-item:last-child{border:0}.history-item h3{margin:0 0 5px;font-size:15px}.history-item p{margin:5px 0}.timestamp{color:var(--muted);font-size:12px}
     footer{max-width:1180px;margin:auto;padding:10px 24px 34px;color:var(--muted);font-size:13px}
+    #scenarioMount{margin-bottom:18px}
     @media(max-width:800px){.layout{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.metrics,.admin-grid{grid-template-columns:1fr}.toolbar{align-items:flex-start;flex-direction:column}}
   </style>
 </head>
@@ -27,6 +28,7 @@
     <div class="notice">本站使用合成样本演示数据分析。个体疗效和治疗调整请由临床医生评估。</div>
     <div class="privacy"><strong>隐私：</strong>注册后，你提交的账号信息、结构化健康参数、问题与模型回答会保存在受访问控制的数据库中。你只能查看自己的记录，管理员可查看注册与使用数据用于项目管理。</div>
 
+    <template id="durationScenario">
     <section class="card section" aria-labelledby="scenarioTitle">
       <h2 id="scenarioTitle">干预时长情景模拟</h2>
       <p>在 101 条合成记录中，加入干预月数后，预测误差没有下降。现有数据无法可靠估计干预时长的影响。每周训练小时数也缺少可估计的效果数据。</p>
@@ -37,11 +39,13 @@
       </div>
       <output id="scenarioResult" for="scenarioStart scenarioEnd" aria-live="polite">从 6 到 12 个月，模拟变化量约多 1.0°。</output>
     </section>
+    </template>
 
     <section id="authPanel" class="card auth-card">
       <div class="tabs"><button class="tab active" data-auth-tab="login">登录</button><button class="tab" data-auth-tab="register">注册</button></div>
       <form id="loginForm">
         <h2>登录账号</h2>
+        <p class="muted">登录后可以使用干预时长模拟和个人记录。没有账号可先注册。</p>
         <div class="mode-tabs"><button type="button" class="active" data-login-mode="email">邮箱登录</button><button type="button" data-login-mode="phone">手机号登录</button></div>
         <div id="loginEmailFields"><div class="field"><label for="loginEmail">邮箱</label><input id="loginEmail" type="email" autocomplete="email"></div><div class="field"><label for="loginPassword">密码</label><input id="loginPassword" type="password" autocomplete="current-password"></div></div>
         <div id="loginPhoneFields" class="hidden"><div class="field"><label for="loginPhone">手机号（含国家区号，例如 +8613812345678）</label><input id="loginPhone" type="tel" autocomplete="tel" placeholder="+8613812345678"></div><div class="field"><label for="loginPhonePassword">密码</label><input id="loginPhonePassword" type="password" autocomplete="current-password"></div><div class="muted">使用注册时设置的密码登录，不发送短信验证码。</div></div>
@@ -60,6 +64,7 @@
     </section>
 
     <div id="memberArea" class="hidden">
+      <div id="scenarioMount"></div>
       <div class="layout">
         <section class="card">
           <h2>患者参数</h2>
@@ -98,25 +103,29 @@
   </main>
   <footer>模型基于合成示例记录，仅作探索性演示。账号及健康参数属于敏感数据，请勿共享登录凭证。</footer>
   <script>
-    const scenarioStart = document.getElementById('scenarioStart');
-    const scenarioEnd = document.getElementById('scenarioEnd');
-    const scenarioResult = document.getElementById('scenarioResult');
-
-    function renderScenario(){
-      const start = scenarioStart.valueAsNumber;
-      const end = scenarioEnd.valueAsNumber;
-      if (![start, end].every(months => Number.isInteger(months) && months >= 4 && months <= 15)) {
-        scenarioResult.textContent = '请输入 4–15 个月的整数。';
-        return;
+    function mountScenario(){
+      const mount = document.getElementById('scenarioMount');
+      if (mount.firstElementChild) return;
+      mount.append(document.getElementById('durationScenario').content.cloneNode(true));
+      const scenarioStart = document.getElementById('scenarioStart');
+      const scenarioEnd = document.getElementById('scenarioEnd');
+      const scenarioResult = document.getElementById('scenarioResult');
+      function renderScenario(){
+        const start = scenarioStart.valueAsNumber;
+        const end = scenarioEnd.valueAsNumber;
+        if (![start, end].every(months => Number.isInteger(months) && months >= 4 && months <= 15)) {
+          scenarioResult.textContent = '请输入 4–15 个月的整数。';
+          return;
+        }
+        const difference = (end - start) * 0.16;
+        const amount = Math.abs(difference).toFixed(1);
+        const description = difference === 0 ? '模拟变化量相同' : `模拟变化量约${difference > 0 ? '多' : '少'} ${amount}°`;
+        scenarioResult.textContent = `从 ${start} 到 ${end} 个月，${description}。`;
       }
-      const difference = (end - start) * 0.16;
-      const amount = Math.abs(difference).toFixed(1);
-      const description = difference === 0 ? '模拟变化量相同' : `模拟变化量约${difference > 0 ? '多' : '少'} ${amount}°`;
-      scenarioResult.textContent = `从 ${start} 到 ${end} 个月，${description}。`;
+      scenarioStart.addEventListener('input', renderScenario);
+      scenarioEnd.addEventListener('input', renderScenario);
+      renderScenario();
     }
-    scenarioStart.addEventListener('input', renderScenario);
-    scenarioEnd.addEventListener('input', renderScenario);
-    renderScenario();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -137,8 +146,8 @@
     function normalizedPhone(value){const phone=value.replace(/[\s()-]/g,'');if(!/^\+[1-9]\d{7,14}$/.test(phone))throw new Error('手机号必须包含国家区号，例如 +8613812345678。');return phone;}
     function phoneLoginEmail(phone){return `phone-${phone.slice(1)}@login.invalid`;}
     function contactLabel(user){const synthetic=/^phone-(\d+)@login\.invalid$/i.exec(user.email||'');return user.phone||(synthetic?`+${synthetic[1]}`:user.email)||'—';}
-    function showLoggedOut(){currentUser=null;$('authPanel').classList.remove('hidden');$('memberArea').classList.add('hidden');$('openAuth').classList.remove('hidden');$('logout').classList.add('hidden');$('userLabel').classList.add('hidden');$('adminPanel').classList.add('hidden');}
-    async function showLoggedIn(user){currentUser=user;$('authPanel').classList.add('hidden');$('memberArea').classList.remove('hidden');$('openAuth').classList.add('hidden');$('logout').classList.remove('hidden');$('userLabel').textContent=user.display_name;$('userLabel').classList.remove('hidden');$('adminPanel').classList.toggle('hidden',user.role!=='admin');await loadHistory();if(user.role==='admin') await loadAdmin();}
+    function showLoggedOut(){currentUser=null;$('scenarioMount').replaceChildren();$('authPanel').classList.remove('hidden');$('memberArea').classList.add('hidden');$('openAuth').classList.remove('hidden');$('logout').classList.add('hidden');$('userLabel').classList.add('hidden');$('adminPanel').classList.add('hidden');}
+    async function showLoggedIn(user){currentUser=user;mountScenario();$('authPanel').classList.add('hidden');$('memberArea').classList.remove('hidden');$('openAuth').classList.add('hidden');$('logout').classList.remove('hidden');$('userLabel').textContent=user.display_name;$('userLabel').classList.remove('hidden');$('adminPanel').classList.toggle('hidden',user.role!=='admin');await loadHistory();if(user.role==='admin') await loadAdmin();}
 
     async function profileFor(authUser){
       const {data,error}=await db.from('profiles').select('id,email,phone,display_name,role,created_at,last_active_at').eq('id',authUser.id).single();
@@ -173,6 +182,7 @@
       button.disabled=true;
       setStatus('qaStatus','正在保存…');
       try {
+        if(!currentUser) throw new Error('请先登录再保存。');
         const p=patient();
         const question=$('question').value.trim();
         if(!question) throw new Error('请输入问题或观察。');
