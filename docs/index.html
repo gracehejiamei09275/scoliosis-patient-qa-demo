@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="脊柱侧弯疗效问答与个人记录演示">
+  <meta name="description" content="脊柱侧弯合成数据探索与个人记录">
   <meta name="supabase-url" content="https://pygxvtpenwmibpcmmrpj.supabase.co">
   <meta name="supabase-key" content="sb_publishable_1EAJasKOLGhqeyGeGkXyuA_t0NfwDNW">
-  <title>脊柱侧弯疗效问答</title>
+  <title>脊柱侧弯｜合成数据探索</title>
   <style>
     :root{--ink:#182331;--muted:#667386;--line:#d9e1ea;--paper:#fff;--bg:#f3f6f9;--blue:#245b91;--blue2:#173957;--blue-soft:#e9f2fb;--green:#23735e;--red:#a83b37;--orange:#8a4a1b;--orange-soft:#fff2e5;--shadow:0 16px 40px rgba(24,35,49,.08)}
     *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}
@@ -18,19 +18,34 @@
     .auth-card{max-width:520px;margin:28px auto}.tabs{margin-bottom:16px}.tab{background:#eef3f7;color:#39546e}.tab.active{background:var(--blue);color:#fff}.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}.mode-tabs button{background:#eef3f7;color:#39546e}.mode-tabs button.active{color:#fff;background:var(--green)}.checkbox{display:flex;gap:9px;align-items:flex-start}.checkbox input{width:auto;margin-top:5px}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
     .section{margin-top:18px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}th{background:#f1f5f8}.patient-cell{white-space:normal;min-width:280px}.admin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.admin-card{padding:18px;border:1px solid var(--line);border-radius:10px;background:#fff}.admin-card strong{display:block;color:var(--blue);font-size:28px}.history-item{padding:14px 0;border-bottom:1px solid var(--line)}.history-item:last-child{border:0}.history-item h3{margin:0 0 5px;font-size:15px}.history-item p{margin:5px 0}.timestamp{color:var(--muted);font-size:12px}
     footer{max-width:1180px;margin:auto;padding:10px 24px 34px;color:var(--muted);font-size:13px}
+    #scenarioMount{margin-bottom:18px}
     @media(max-width:800px){.layout{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.metrics,.admin-grid{grid-template-columns:1fr}.toolbar{align-items:flex-start;flex-direction:column}}
   </style>
 </head>
 <body>
-  <header><div class="top"><div><h1>脊柱侧弯疗效问答</h1><p class="sub">个人账号 · 评估记录 · 管理员数据后台</p></div><div class="account-actions"><span id="userLabel" class="user-label hidden"></span><button id="openAuth" class="ghost">登录 / 注册</button><button id="logout" class="ghost hidden">退出登录</button></div></div></header>
+  <header><div class="top"><div><h1>脊柱侧弯｜合成数据探索</h1><p class="sub">干预时长演示 · 个人记录</p></div><div class="account-actions"><span id="userLabel" class="user-label hidden"></span><button id="openAuth" class="ghost">登录 / 注册</button><button id="logout" class="ghost hidden">退出登录</button></div></div></header>
   <main>
-    <div class="notice"><strong>重要：</strong>本系统只作数据科学演示，不提供诊断或治疗建议。预测误差较大，不能据此选择、停止或调整治疗，请咨询有资质的临床医生。</div>
+    <div class="notice">本站使用合成样本演示数据分析。个体疗效和治疗调整请由临床医生评估。</div>
     <div class="privacy"><strong>隐私：</strong>注册后，你提交的账号信息、结构化健康参数、问题与模型回答会保存在受访问控制的数据库中。你只能查看自己的记录，管理员可查看注册与使用数据用于项目管理。</div>
+
+    <template id="durationScenario">
+    <section class="card section" aria-labelledby="scenarioTitle">
+      <h2 id="scenarioTitle">干预时长情景模拟</h2>
+      <p>在 101 条合成记录中，加入干预月数后，预测误差没有下降。现有数据无法可靠估计干预时长的影响。每周训练小时数也缺少可估计的效果数据。</p>
+      <p class="muted">下面演示合成样本生成器的设定：其他条件固定，角度变化量每月增加 0.16°（截断和四舍五入前）。该设定仅用于模拟，无需提供个人参数。</p>
+      <div class="grid">
+        <div class="field"><label for="scenarioStart">起始时长（4–15 个月）</label><input id="scenarioStart" type="number" min="4" max="15" step="1" value="6"></div>
+        <div class="field"><label for="scenarioEnd">对比时长（4–15 个月）</label><input id="scenarioEnd" type="number" min="4" max="15" step="1" value="12"></div>
+      </div>
+      <output id="scenarioResult" for="scenarioStart scenarioEnd" aria-live="polite">从 6 到 12 个月，模拟变化量约多 1.0°。</output>
+    </section>
+    </template>
 
     <section id="authPanel" class="card auth-card">
       <div class="tabs"><button class="tab active" data-auth-tab="login">登录</button><button class="tab" data-auth-tab="register">注册</button></div>
       <form id="loginForm">
         <h2>登录账号</h2>
+        <p class="muted">登录后可以使用干预时长模拟和个人记录。没有账号可先注册。</p>
         <div class="mode-tabs"><button type="button" class="active" data-login-mode="email">邮箱登录</button><button type="button" data-login-mode="phone">手机号登录</button></div>
         <div id="loginEmailFields"><div class="field"><label for="loginEmail">邮箱</label><input id="loginEmail" type="email" autocomplete="email"></div><div class="field"><label for="loginPassword">密码</label><input id="loginPassword" type="password" autocomplete="current-password"></div></div>
         <div id="loginPhoneFields" class="hidden"><div class="field"><label for="loginPhone">手机号（含国家区号，例如 +8613812345678）</label><input id="loginPhone" type="tel" autocomplete="tel" placeholder="+8613812345678"></div><div class="field"><label for="loginPhonePassword">密码</label><input id="loginPhonePassword" type="password" autocomplete="current-password"></div><div class="muted">使用注册时设置的密码登录，不发送短信验证码。</div></div>
@@ -49,6 +64,7 @@
     </section>
 
     <div id="memberArea" class="hidden">
+      <div id="scenarioMount"></div>
       <div class="layout">
         <section class="card">
           <h2>患者参数</h2>
@@ -64,12 +80,11 @@
           </div>
         </section>
         <section class="card">
-          <h2>向数据模型提问</h2>
-          <div class="field"><label for="question">问题</label><textarea id="question">我13岁，支具加训练8个月，大概可能改善多少？</textarea></div>
-          <button class="primary" id="ask">生成回答并保存</button>
+          <h2>保存个人观察</h2>
+          <div class="field"><label for="question">想记录的问题或观察</label><textarea id="question" placeholder="例如：下次复查想和医生讨论哪些变化？"></textarea></div>
+          <button class="primary" id="ask">保存记录</button>
           <div id="qaStatus" class="status" aria-live="polite"></div>
-          <div id="answer" class="answer">填写参数并点击“生成回答并保存”。</div>
-          <div id="metrics" class="metrics hidden"></div>
+          <div id="answer" class="answer">填写个人参数和观察后即可保存。新记录仅展示已填写的实测角度。</div>
         </section>
       </div>
 
@@ -87,6 +102,31 @@
     </div>
   </main>
   <footer>模型基于合成示例记录，仅作探索性演示。账号及健康参数属于敏感数据，请勿共享登录凭证。</footer>
+  <script>
+    function mountScenario(){
+      const mount = document.getElementById('scenarioMount');
+      if (mount.firstElementChild) return;
+      mount.append(document.getElementById('durationScenario').content.cloneNode(true));
+      const scenarioStart = document.getElementById('scenarioStart');
+      const scenarioEnd = document.getElementById('scenarioEnd');
+      const scenarioResult = document.getElementById('scenarioResult');
+      function renderScenario(){
+        const start = scenarioStart.valueAsNumber;
+        const end = scenarioEnd.valueAsNumber;
+        if (![start, end].every(months => Number.isInteger(months) && months >= 4 && months <= 15)) {
+          scenarioResult.textContent = '请输入 4–15 个月的整数。';
+          return;
+        }
+        const difference = (end - start) * 0.16;
+        const amount = Math.abs(difference).toFixed(1);
+        const description = difference === 0 ? '模拟变化量相同' : `模拟变化量约${difference > 0 ? '多' : '少'} ${amount}°`;
+        scenarioResult.textContent = `从 ${start} 到 ${end} 个月，${description}。`;
+      }
+      scenarioStart.addEventListener('input', renderScenario);
+      scenarioEnd.addEventListener('input', renderScenario);
+      renderScenario();
+    }
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const SUPABASE_URL = document.querySelector('meta[name="supabase-url"]').content;
@@ -98,15 +138,6 @@
     let loginMode = 'email';
     let registerMode = 'email';
 
-    const MODEL={
-      intercept:5.387128712871288,
-      features:['age','sex_female','bone_age_stage','pre_cobb','intervention_months','treatment_binary','training_exposure_hours','treatment_x_pre_cobb','duration_x_pre_cobb'],
-      coefficients:{age:.8724163457200694,sex_female:-.39355532740144644,bone_age_stage:-.10463263342529942,pre_cobb:.0967547655939186,intervention_months:-.13088605967078615,treatment_binary:.1670779392128877,training_exposure_hours:.3766650436648498,treatment_x_pre_cobb:.18198576833479285,duration_x_pre_cobb:.11678912313855948},
-      mean:{age:12.712871287128714,sex_female:.7029702970297029,bone_age_stage:2.1881188118811883,pre_cobb:22.294059405940594,intervention_months:9.871287128712872,treatment_binary:.27722772277227725,training_exposure_hours:1.0554455445544555,treatment_x_pre_cobb:6.903960396039603,duration_x_pre_cobb:218.53267326732671},
-      std:{age:1.9464953714195548,sex_female:.4569497330381912,bone_age_stage:1.1749267623025814,pre_cobb:6.534975539617699,intervention_months:3.075496792636516,treatment_binary:.44762988338444815,training_exposure_hours:1.9314733127655928,treatment_x_pre_cobb:11.65527051809252,duration_x_pre_cobb:91.8512283008692},
-      metrics:{model:'ridge',alpha:30,mae:3.1479496461150003,rmse:3.8145358803789837,r2:.032835636349490716}
-    };
-
     function escapeHtml(value){return String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
     function setStatus(id,message,error=false){const el=$(id);el.textContent=message;el.className=error?'status error':'status';}
     function selectAuthTab(name){document.querySelectorAll('[data-auth-tab]').forEach(b=>b.classList.toggle('active',b.dataset.authTab===name));$('loginForm').classList.toggle('hidden',name!=='login');$('registerForm').classList.toggle('hidden',name!=='register');setStatus('authStatus','');}
@@ -115,8 +146,8 @@
     function normalizedPhone(value){const phone=value.replace(/[\s()-]/g,'');if(!/^\+[1-9]\d{7,14}$/.test(phone))throw new Error('手机号必须包含国家区号，例如 +8613812345678。');return phone;}
     function phoneLoginEmail(phone){return `phone-${phone.slice(1)}@login.invalid`;}
     function contactLabel(user){const synthetic=/^phone-(\d+)@login\.invalid$/i.exec(user.email||'');return user.phone||(synthetic?`+${synthetic[1]}`:user.email)||'—';}
-    function showLoggedOut(){currentUser=null;$('authPanel').classList.remove('hidden');$('memberArea').classList.add('hidden');$('openAuth').classList.remove('hidden');$('logout').classList.add('hidden');$('userLabel').classList.add('hidden');$('adminPanel').classList.add('hidden');}
-    async function showLoggedIn(user){currentUser=user;$('authPanel').classList.add('hidden');$('memberArea').classList.remove('hidden');$('openAuth').classList.add('hidden');$('logout').classList.remove('hidden');$('userLabel').textContent=user.display_name;$('userLabel').classList.remove('hidden');$('adminPanel').classList.toggle('hidden',user.role!=='admin');await loadHistory();if(user.role==='admin') await loadAdmin();}
+    function showLoggedOut(){currentUser=null;$('scenarioMount').replaceChildren();$('authPanel').classList.remove('hidden');$('memberArea').classList.add('hidden');$('openAuth').classList.remove('hidden');$('logout').classList.add('hidden');$('userLabel').classList.add('hidden');$('adminPanel').classList.add('hidden');}
+    async function showLoggedIn(user){currentUser=user;mountScenario();$('authPanel').classList.add('hidden');$('memberArea').classList.remove('hidden');$('openAuth').classList.add('hidden');$('logout').classList.remove('hidden');$('userLabel').textContent=user.display_name;$('userLabel').classList.remove('hidden');$('adminPanel').classList.toggle('hidden',user.role!=='admin');await loadHistory();if(user.role==='admin') await loadAdmin();}
 
     async function profileFor(authUser){
       const {data,error}=await db.from('profiles').select('id,email,phone,display_name,role,created_at,last_active_at').eq('id',authUser.id).single();
@@ -134,19 +165,39 @@
 
     function patient(){
       const p={age:+$('age').value,sex:$('sex').value,bone_age_stage:+$('bone').value,pre_cobb:+$('pre').value,intervention_months:+$('months').value,treatment_group:$('treatment').value,weekly_training_hours:+$('training').value};
-      const post=$('post').value.trim();if(post!=='')p.post_cobb=+post;
+      const post=$('post').valueAsNumber;
+      if ($('post').validity.badInput || (!Number.isNaN(post) && (post < 0 || post > 90))) {
+        throw new Error('实测干预后 Cobb 角应在 0–90° 之间。');
+      }
+      if (Number.isFinite(post)) p.post_cobb=post;
       const rules=[[p.age>0&&p.age<30,'年龄应在 1–29 岁之间'],[p.bone_age_stage>=0&&p.bone_age_stage<=10,'骨龄阶段应在 0–10 之间'],[p.pre_cobb>0&&p.pre_cobb<=90,'Cobb 角应在 0–90°之间'],[p.intervention_months>0&&p.intervention_months<=60,'干预周期应在 1–60 个月之间'],[p.weekly_training_hours>=0&&p.weekly_training_hours<=40,'训练时间应在 0–40 小时之间']];for(const[ok,msg]of rules)if(!ok)throw new Error(msg);return p;
     }
     $('treatment').addEventListener('change',()=>{const training=$('treatment').value==='brace_training';$('trainingWrap').style.display=training?'block':'none';if(!training)$('training').value=0;});
-    function predict(p){
-      const treatment=p.treatment_group==='brace_training'?1:0;
-      const f={age:p.age,sex_female:p.sex==='female'?1:0,bone_age_stage:p.bone_age_stage,pre_cobb:p.pre_cobb,intervention_months:p.intervention_months,treatment_binary:treatment,training_exposure_hours:treatment?p.weekly_training_hours:0,treatment_x_pre_cobb:treatment*p.pre_cobb,duration_x_pre_cobb:p.intervention_months*p.pre_cobb};
-      let value=MODEL.intercept;MODEL.features.forEach(name=>{value+=MODEL.coefficients[name]*((f[name]-MODEL.mean[name])/MODEL.std[name]);});
-      return {predicted_cobb_change:value,predicted_improved_5deg:value>=5,model_metrics:MODEL.metrics,prediction_interval_note:`粗略误差范围约为 ${(value-MODEL.metrics.rmse).toFixed(2)} 到 ${(value+MODEL.metrics.rmse).toFixed(2)} 度（预测值 ± ${MODEL.metrics.rmse.toFixed(2)}°），不是医学置信区间。`};
+    function recordSummary(patient){
+      if (patient.post_cobb === undefined) return '已记录干预前参数，待复查后可记录实测角度。';
+      return `实测角度记录：干预前 ${patient.pre_cobb}°，干预后 ${patient.post_cobb}°。`;
     }
-    function composeAnswer(p,prediction){return `基于 101 条合成示例记录建立的探索性模型，预测 Cobb 角改善约为 ${prediction.predicted_cobb_change.toFixed(2)}°。\n\n${prediction.prediction_interval_note}\n\n该结果误差较大，只能用于数据演示，不能判断个人疗效，也不能用于选择、停止或调整治疗。请由脊柱专科医生结合影像、骨龄、生长发育和依从性进行评估。`;}
-    $('ask').addEventListener('click',async()=>{const button=$('ask');button.disabled=true;setStatus('qaStatus','正在生成并保存…');try{const p=patient();const prediction=predict(p);const answer=composeAnswer(p,prediction);const question=$('question').value.trim();if(!question)throw new Error('请输入问题。');const {error}=await db.from('assessments').insert({user_id:currentUser.id,question,patient:p,answer,prediction});if(error)throw error;$('answer').textContent=answer;renderMetrics(prediction);setStatus('qaStatus','已保存到你的账号。');await loadHistory();}catch(error){setStatus('qaStatus',error.message,true);}finally{button.disabled=false;}});
-    function renderMetrics(prediction){if(!prediction){$('metrics').classList.add('hidden');return;}$('metrics').classList.remove('hidden');const value=prediction.predicted_cobb_change;const rmse=prediction.model_metrics?.rmse;$('metrics').innerHTML=`<div class="metric"><span>预测改善</span><strong>${Number(value).toFixed(2)}°</strong></div><div class="metric"><span>5° 阈值</span><strong>${prediction.predicted_improved_5deg?'达到':'未达到'}</strong></div><div class="metric"><span>模型 RMSE</span><strong>${Number(rmse).toFixed(2)}°</strong></div>`;}
+    $('ask').addEventListener('click',async()=>{
+      const button=$('ask');
+      button.disabled=true;
+      setStatus('qaStatus','正在保存…');
+      try {
+        if(!currentUser) throw new Error('请先登录再保存。');
+        const p=patient();
+        const question=$('question').value.trim();
+        if(!question) throw new Error('请输入问题或观察。');
+        const answer=recordSummary(p);
+        const {error}=await db.from('assessments').insert({user_id:currentUser.id,question,patient:p,answer,prediction:null});
+        if(error) throw error;
+        $('answer').textContent=answer;
+        setStatus('qaStatus','已保存到你的账号。');
+        await loadHistory();
+      } catch(error) {
+        setStatus('qaStatus',error.message,true);
+      } finally {
+        button.disabled=false;
+      }
+    });
 
     async function loadHistory(){try{const {data,error}=await db.from('assessments').select('id,question,answer,prediction,created_at').order('created_at',{ascending:false}).limit(50);if(error)throw error;if(!data.length){$('history').innerHTML='<span class="muted">暂无记录。</span>';return;}$('history').innerHTML=data.map(item=>`<article class="history-item"><h3>${escapeHtml(item.question)}</h3><div class="timestamp">${escapeHtml(new Date(item.created_at).toLocaleString())}</div><p>${escapeHtml(item.answer)}</p></article>`).join('');}catch(error){$('history').textContent=error.message;}}
     $('refreshHistory').addEventListener('click',loadHistory);
@@ -164,4 +215,3 @@
   </script>
 </body>
 </html>
-
