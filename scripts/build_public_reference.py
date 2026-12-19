@@ -58,7 +58,7 @@ def build_reference():
     # Round the training group's minimum Cobb angle inward to 15 degrees.
     ranges["brace_training"]["pre_cobb"][0] = 15
     return {
-        "version": "synthetic-reference-v4",
+        "version": "synthetic-reference-v5",
         "rows": len(frame),
         "intercept": float(beta[0]),
         "features": FEATURES,
@@ -69,6 +69,7 @@ def build_reference():
         "training_reference_hours": TRAINING_REFERENCE_HOURS,
         "training_hours_bootstrap": np.percentile(training_slopes, [2.5, 97.5]).tolist(),
         "rmse": float(np.sqrt(np.mean(np.square(errors)))),
+        "residual_sd": float(np.std(errors, ddof=0)),
         "ranges": ranges,
     }
 
