@@ -12,11 +12,14 @@ from scripts.evaluate_duration import synthetic_model_frame
 
 # Known assumption of the synthetic sample generator, not a clinical estimate.
 DURATION_SLOPE = 0.16
-FEATURES = ["pre_cobb", "treatment_binary", "bone_age_stage"]
+TRAINING_REFERENCE_HOURS = 4.0
+FEATURES = ["pre_cobb", "treatment_binary", "bone_age_stage", "training_centered"]
 
 
 def build_reference():
     frame = synthetic_model_frame()
+    # Within-group hours, centered at four hours to distinguish the group effect.
+    frame["training_centered"] = (frame["training_exposure_hours"] - TRAINING_REFERENCE_HOURS) * frame["treatment_binary"]
     x = frame[FEATURES].to_numpy(dtype=float)
     months = frame["intervention_months"].to_numpy(dtype=float)
     y = frame["cobb_change"].to_numpy(dtype=float)
@@ -38,11 +41,13 @@ def build_reference():
         for group in frame["treatment_group"].unique()
     ]
     bone_slopes = []
+    training_slopes = []
     for _ in range(2000):
         sample = np.concatenate([rng.choice(group, len(group), replace=True) for group in groups])
         sample_x, _, _, sample_std = _standardize_train_test(x[sample], x[sample])
         sample_beta = _fit_ridge(sample_x, residual_target[sample], 30)
-        bone_slopes.append(sample_beta[-1] / sample_std[-1])
+        bone_slopes.append(sample_beta[-2] / sample_std[-2])
+        training_slopes.append(sample_beta[-1] / sample_std[-1])
     ranges = {
         group: {
             name: [float(rows[name].min()), float(rows[name].max())]
@@ -53,7 +58,7 @@ def build_reference():
     # Round the training group's minimum Cobb angle inward to 15 degrees.
     ranges["brace_training"]["pre_cobb"][0] = 15
     return {
-        "version": "synthetic-reference-v3",
+        "version": "synthetic-reference-v4",
         "rows": len(frame),
         "intercept": float(beta[0]),
         "features": FEATURES,
@@ -61,6 +66,8 @@ def build_reference():
         "means": mean.tolist(),
         "duration_slope": DURATION_SLOPE,
         "bone_stage_bootstrap": np.percentile(bone_slopes, [2.5, 97.5]).tolist(),
+        "training_reference_hours": TRAINING_REFERENCE_HOURS,
+        "training_hours_bootstrap": np.percentile(training_slopes, [2.5, 97.5]).tolist(),
         "rmse": float(np.sqrt(np.mean(np.square(errors)))),
         "ranges": ranges,
     }
