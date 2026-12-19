@@ -26,7 +26,7 @@
   <header><div class="top"><div><h1>脊柱侧弯｜合成数据探索</h1><p class="sub">参考评估 · 个人记录</p></div><div class="account-actions"><span id="userLabel" class="user-label hidden"></span><button id="openAuth" class="ghost">登录 / 注册</button><button id="logout" class="ghost hidden">退出登录</button></div></div></header>
   <main>
     <div class="notice">本站使用合成样本演示数据分析。个体疗效和治疗调整请由临床医生评估。</div>
-    <div class="privacy"><strong>隐私：</strong>注册后，你提交的账号信息、结构化健康参数、问题与模型回答会保存在受访问控制的数据库中。你只能查看自己的记录，管理员可查看注册与使用数据用于项目管理。</div>
+    <div class="privacy"><strong>隐私：</strong>注册后，你提交的账号信息、结构化健康参数与评估结果会保存在受访问控制的数据库中。你只能查看自己的记录，管理员可查看注册与使用数据用于项目管理。</div>
 
     <section id="authPanel" class="card auth-card">
       <div class="tabs"><button class="tab active" data-auth-tab="login">登录</button><button class="tab" data-auth-tab="register">注册</button></div>
@@ -44,7 +44,7 @@
         <div class="field"><label for="registerName">姓名或昵称</label><input id="registerName" maxlength="80" autocomplete="name" required></div>
         <div id="registerEmailFields"><div class="field"><label for="registerEmail">邮箱</label><input id="registerEmail" type="email" autocomplete="email"></div><div class="field"><label for="registerPassword">密码（至少 10 个字符）</label><input id="registerPassword" type="password" minlength="10" autocomplete="new-password"></div></div>
         <div id="registerPhoneFields" class="hidden"><div class="field"><label for="registerPhone">手机号（含国家区号，例如 +8613812345678）</label><input id="registerPhone" type="tel" autocomplete="tel" placeholder="+8613812345678"></div><div class="field"><label for="registerPhonePassword">密码（至少 10 个字符）</label><input id="registerPhonePassword" type="password" minlength="10" autocomplete="new-password"></div><div class="notice"><strong>请注意：</strong>本方式不发送短信，也不会验证手机号是否属于本人。请确认号码正确并妥善保存密码。</div></div>
-        <label class="checkbox"><input id="consent" type="checkbox" required><span>我同意保存账号信息、健康参数、问题与模型结果，并了解管理员可以查看这些数据。</span></label>
+        <label class="checkbox"><input id="consent" type="checkbox" required><span>我同意保存账号信息、健康参数与评估结果，并了解管理员可以查看这些数据。</span></label>
         <div class="actions"><button id="registerSubmit" class="primary" type="submit">邮箱注册</button></div>
       </form>
       <div id="authStatus" class="status" aria-live="polite"></div>
@@ -69,10 +69,11 @@
         <section class="card">
           <h2>合成数据参考评估</h2>
           <p class="muted">基于 101 条合成样本的研究演示。月份按生成器预设的 0.16°/月模拟；骨龄和每周训练时长为探索性拟合变量，关联方向均不稳定。每周训练时长仅在支具＋训练组参与计算。年龄、性别用于范围检查和记录。</p>
-          <div class="field"><label for="question">问题或个人观察（可选）</label><textarea id="question" placeholder="例如：我想了解当前参数对应的合成数据参考结果。"></textarea></div>
-          <button class="primary" id="ask">生成参考结果并保存</button>
+          <h3>预计角度变化与误差</h3>
+          <button class="primary" id="ask">查看参考结果并保存</button>
           <div id="qaStatus" class="status" aria-live="polite"></div>
-          <div id="answer" class="answer" aria-live="polite">填写参数后点击生成参考结果。</div>
+          <div id="answer" class="answer" aria-live="polite">填写参数后点击查看参考结果。</div>
+          <p class="muted">Cobb 角需结合规范影像测量、骨骼成熟度及复查结果综合解读。个体评估与进一步咨询请联系项目管理员，由脊柱专科医生判断实际治疗方案。<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5795289/" target="_blank" rel="noopener noreferrer">临床参考指南</a></p>
         </section>
       </div>
 
@@ -169,7 +170,7 @@
       const raw=model.intercept+model.coefficients.reduce((sum,coefficient,i)=>sum+coefficient*(values[i]-model.means[i]),0)+model.duration_slope*p.intervention_months;
       const clamp=value=>Math.max(p.pre_cobb-90,Math.min(p.pre_cobb,value));
       const value=clamp(raw);
-      return {version:model.version,predicted_cobb_change:value,lower:clamp(value-model.rmse),upper:clamp(value+model.rmse),rmse:model.rmse};
+      return {version:model.version,predicted_cobb_change:value,lower:clamp(value-model.residual_sd),upper:clamp(value+model.residual_sd),rmse:model.rmse,residual_sd:model.residual_sd};
     }
     $('ask').addEventListener('click',async()=>{
       const button=$('ask');
@@ -178,9 +179,9 @@
       try {
         if(!currentUser) throw new Error('请先登录再保存。');
         const p=patient();
-        const question=$('question').value.trim()||'合成数据参考评估';
+        const question='预计 Cobb 角变化与误差';
         const prediction=referencePrediction(p);
-        const answer=`合成情景下的角度变化参考：约 ${prediction.predicted_cobb_change.toFixed(1)}°。\n粗略误差参考区间：${prediction.lower.toFixed(1)}° 至 ${prediction.upper.toFixed(1)}°（正数表示角度下降，负数表示增加）。\n模型交叉验证误差约 ${prediction.rmse.toFixed(1)}°；该范围为模拟结果的误差尺度，未经临床验证。骨龄和训练时长的拟合关联不稳定，不能据此决定实际训练量或疗程。\n${p.post_cobb===undefined?'':`已填写实测复查角度：${p.post_cobb}°。\n`}请将实际影像和治疗问题交由专科医生评估。`;
+        const answer=`合成数据角度改善参考：约 ${prediction.predicted_cobb_change.toFixed(1)}°\n参考干预后 Cobb 角：约 ${(p.pre_cobb-prediction.predicted_cobb_change).toFixed(1)}°\n误差标准差：${prediction.residual_sd.toFixed(1)}°（交叉验证残差）\n粗略变化范围：${prediction.lower.toFixed(1)}° 至 ${prediction.upper.toFixed(1)}°（±1 个标准差，正数表示角度下降，负数表示增加；不属于经临床验证的预测区间）。\n${p.post_cobb===undefined?'':`实测复查角度：${p.post_cobb}°。\n`}实际改善需以复查影像为准。骨龄、月份及训练时长的作用尚未得到临床验证。需要进一步解读，请联系项目管理员，并由脊柱专科医生评估治疗方案。`;
         const {error}=await db.from('assessments').insert({user_id:currentUser.id,question,patient:p,answer,prediction});
         if(error) throw error;
         $('answer').textContent=answer;
