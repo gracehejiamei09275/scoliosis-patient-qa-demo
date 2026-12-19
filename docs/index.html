@@ -68,7 +68,7 @@
         </section>
         <section class="card">
           <h2>合成数据参考评估</h2>
-          <p class="muted">基于 101 条合成样本的研究演示。月份按生成器预设的 0.16°/月模拟；骨龄作为探索性拟合变量，重抽样结果方向不稳定。两者均缺乏真实个体疗效验证。年龄、性别及每周训练时间仅用于范围检查和记录。</p>
+          <p class="muted">基于 101 条合成样本的研究演示。月份按生成器预设的 0.16°/月模拟；骨龄和每周训练时长为探索性拟合变量，关联方向均不稳定。每周训练时长仅在支具＋训练组参与计算。年龄、性别用于范围检查和记录。</p>
           <div class="field"><label for="question">问题或个人观察（可选）</label><textarea id="question" placeholder="例如：我想了解当前参数对应的合成数据参考结果。"></textarea></div>
           <button class="primary" id="ask">生成参考结果并保存</button>
           <div id="qaStatus" class="status" aria-live="polite"></div>
@@ -163,7 +163,8 @@
     }
     function referencePrediction(p){
       const model=REFERENCE_MODEL;
-      const features={pre_cobb:p.pre_cobb,treatment_binary:p.treatment_group==='brace_training'?1:0,bone_age_stage:p.bone_age_stage};
+      const trainingGroup=p.treatment_group==='brace_training'?1:0;
+      const features={pre_cobb:p.pre_cobb,treatment_binary:trainingGroup,bone_age_stage:p.bone_age_stage,training_centered:trainingGroup?(p.weekly_training_hours-model.training_reference_hours):0};
       const values=model.features.map(name=>features[name]);
       const raw=model.intercept+model.coefficients.reduce((sum,coefficient,i)=>sum+coefficient*(values[i]-model.means[i]),0)+model.duration_slope*p.intervention_months;
       const clamp=value=>Math.max(p.pre_cobb-90,Math.min(p.pre_cobb,value));
@@ -179,7 +180,7 @@
         const p=patient();
         const question=$('question').value.trim()||'合成数据参考评估';
         const prediction=referencePrediction(p);
-        const answer=`合成情景下的角度变化参考：约 ${prediction.predicted_cobb_change.toFixed(1)}°。\n粗略误差参考区间：${prediction.lower.toFixed(1)}° 至 ${prediction.upper.toFixed(1)}°（正数表示角度下降，负数表示增加）。\n模型交叉验证误差约 ${prediction.rmse.toFixed(1)}°；该范围为模拟结果的误差尺度，未经临床验证。骨龄阶段的拟合关联不稳定，不能据此判断发育阶段的实际治疗效果。\n${p.post_cobb===undefined?'':`已填写实测复查角度：${p.post_cobb}°。\n`}请将实际影像和治疗问题交由专科医生评估。`;
+        const answer=`合成情景下的角度变化参考：约 ${prediction.predicted_cobb_change.toFixed(1)}°。\n粗略误差参考区间：${prediction.lower.toFixed(1)}° 至 ${prediction.upper.toFixed(1)}°（正数表示角度下降，负数表示增加）。\n模型交叉验证误差约 ${prediction.rmse.toFixed(1)}°；该范围为模拟结果的误差尺度，未经临床验证。骨龄和训练时长的拟合关联不稳定，不能据此决定实际训练量或疗程。\n${p.post_cobb===undefined?'':`已填写实测复查角度：${p.post_cobb}°。\n`}请将实际影像和治疗问题交由专科医生评估。`;
         const {error}=await db.from('assessments').insert({user_id:currentUser.id,question,patient:p,answer,prediction});
         if(error) throw error;
         $('answer').textContent=answer;
