@@ -12,7 +12,7 @@ from scripts.evaluate_duration import synthetic_model_frame
 
 # Known assumption of the synthetic sample generator, not a clinical estimate.
 DURATION_SLOPE = 0.16
-FEATURES = ["pre_cobb", "treatment_binary"]
+FEATURES = ["pre_cobb", "treatment_binary", "bone_age_stage"]
 
 
 def build_reference():
@@ -32,6 +32,17 @@ def build_reference():
             errors.extend(y[test] - predicted)
     x_std, _, mean, std = _standardize_train_test(x, x)
     beta = _fit_ridge(x_std, residual_target, 30)
+    rng = np.random.default_rng(RANDOM_SEED)
+    groups = [
+        np.flatnonzero(frame["treatment_group"].eq(group).to_numpy())
+        for group in frame["treatment_group"].unique()
+    ]
+    bone_slopes = []
+    for _ in range(2000):
+        sample = np.concatenate([rng.choice(group, len(group), replace=True) for group in groups])
+        sample_x, _, _, sample_std = _standardize_train_test(x[sample], x[sample])
+        sample_beta = _fit_ridge(sample_x, residual_target[sample], 30)
+        bone_slopes.append(sample_beta[-1] / sample_std[-1])
     ranges = {
         group: {
             name: [float(rows[name].min()), float(rows[name].max())]
@@ -42,13 +53,14 @@ def build_reference():
     # Round the training group's minimum Cobb angle inward to 15 degrees.
     ranges["brace_training"]["pre_cobb"][0] = 15
     return {
-        "version": "synthetic-reference-v2",
+        "version": "synthetic-reference-v3",
         "rows": len(frame),
         "intercept": float(beta[0]),
         "features": FEATURES,
         "coefficients": (beta[1:] / std).tolist(),
         "means": mean.tolist(),
         "duration_slope": DURATION_SLOPE,
+        "bone_stage_bootstrap": np.percentile(bone_slopes, [2.5, 97.5]).tolist(),
         "rmse": float(np.sqrt(np.mean(np.square(errors)))),
         "ranges": ranges,
     }
